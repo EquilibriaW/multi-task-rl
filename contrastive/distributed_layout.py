@@ -108,9 +108,14 @@ EvaluatorFactory = Callable[[
 
 
 def _default_logdir():
-    """Return absolute path to shared experiment log directory (data/logs)."""
-    # Repo root is one level up from this file's directory.
-    logdir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'logs')
+    """Return absolute path to shared experiment log directory.
+
+    By default we place Acme/Launchpad scalar logs inside `/workspace/data/logs`
+    so they survive restarts on RunPod. If you prefer a different location,
+    set the environment variable `ACME_BASE_DIR` accordingly.
+    """
+    base_dir = os.environ.get('ACME_BASE_DIR', '/workspace/data')
+    logdir = os.path.join(base_dir, 'logs')
     os.makedirs(logdir, exist_ok=True)
     return logdir
 
@@ -192,8 +197,10 @@ class CheckpointingConfig:
   """Configuration options for learner checkpointer."""
   # The maximum number of checkpoints to keep.
   max_to_keep: int = 1
-  # Which directory to put the checkpoint in.
-  directory: str = '~/acme'
+  # Which directory to put the checkpoint in. We default to
+  # `/workspace/data/acme` (or `$ACME_BASE_DIR/acme` if the environment
+  # variable is set) so checkpoints are preserved when the pod pauses.
+  directory: str = os.path.join(os.environ.get('ACME_BASE_DIR', '/workspace/data'), 'acme')
   # If True adds a UID to the checkpoint path, see
   # `paths.get_unique_id()` for how this UID is generated.
   add_uid: bool = True

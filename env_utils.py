@@ -65,7 +65,7 @@ _GOAL_CACHE: Dict[str, Dict[str, Dict[str, np.ndarray]]] = {}
 # when datasets live elsewhere.
 _DATASET_ROOT = os.environ.get(
     "COMPOSUITE_DATASET_ROOT",
-    os.path.join(os.path.dirname(__file__), "data", "expert-iiwa-offline-comp-data"),
+    os.path.join(os.path.dirname(__file__), "data", "expert-offline-comp-data"),
 )
 
 # Memoise successful look-ups to avoid repeated disk access.
